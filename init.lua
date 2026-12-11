@@ -21,6 +21,18 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
 -- ---------------------------------------------------------------------------
+-- Compatibility: vim.F.if_nil -> vim.nonnil
+-- ---------------------------------------------------------------------------
+-- Neovim 0.13 deprecates vim.F.if_nil (removed in 0.15). plenary.nvim still
+-- uses it and is being archived upstream, so no fix is expected there. Both
+-- functions are identical; must run BEFORE the plugins load. Can be deleted
+-- once plenary is gone. On 0.12, vim.nonnil is nil and this is skipped.
+if vim.nonnil then
+    vim.F = vim.F or {}
+    vim.F.if_nil = vim.nonnil
+end
+
+-- ---------------------------------------------------------------------------
 -- 2. Plugins
 -- ---------------------------------------------------------------------------
 -- vim.pack is the plugin manager built into Neovim 0.12. The installed
@@ -64,6 +76,13 @@ require("user.main")
 -- 4. Neovide (GUI) — skipped entirely in terminal Neovim
 -- ---------------------------------------------------------------------------
 if vim.g.neovide then
+    -- Started from the Dock/Finder there is no $TERM; Neovide on macOS launches
+    -- nvim through /usr/bin/login, which then sets the placeholder "su".
+    -- No terminfo entry exists for it, so tools like infocmp fail.
+    if vim.env.TERM == "su" then
+        vim.env.TERM = "xterm-256color"
+    end
+
     -- Ligatures: "vim.g.neovide_font_features" does NOT exist. Font features
     -- for Neovide are only set in its own config file:
     --   %APPDATA%\neovide\config.toml

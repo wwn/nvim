@@ -69,17 +69,37 @@ When the Neo-tree sidebar is focused, the following default shortcuts are availa
 - **Statusline**: Lualine with auto-theme.
 
 ## Commands
-update plugins
+### Plugins aktualisieren
+
+| Situation | Kommando |
+|---|---|
+| Ich will **neue Plugin-Versionen** holen | `:lua vim.pack.update()` |
+| Ich habe per `git pull` ein **geändertes Lockfile** von einem anderen Rechner bekommen | `:packupdate! ++lockfile` |
+
+**Neue Versionen holen** (auf *einem* Rechner): holt die neuesten Commits und
+schreibt sie in `nvim-pack-lock.json`.
 ```vim
+" mit Übersicht; mit :write bestätigen, mit :quit abbrechen
 :lua vim.pack.update()
+" ohne Rückfrage
 :lua vim.pack.update(nil, { force = true })
 ```
-oder confirm with
-```vim
-:write
-```
+Danach Neovim neu starten, testen und `nvim-pack-lock.json` committen und pushen.
 
-uninstall plugin
+**Stand vom anderen Rechner übernehmen** (auf *allen anderen* Rechnern, ab
+Neovim 0.13): bringt die Plugins genau auf die Commits aus dem Lockfile.
+```vim
+" nach dem git pull: Neovim neu starten, dann
+:packupdate! ++lockfile
+```
+Danach Neovim noch einmal neu starten. Ohne `!` erscheint vorher die Übersicht.
+
+Das ist auch die Lösung, wenn `:checkhealth vim.pack` meldet:
+`Plugin "…" is not at expected revision`. Hier **nicht** `vim.pack.update()`
+nehmen: Das holt neuere Commits, und die Lockfiles der Rechner laufen auseinander.
+
+### Plugin entfernen
+
 ```vim
 :lua vim.pack.del({ 'plugin-name' })
 ```
@@ -87,7 +107,7 @@ uninstall plugin
 ## Utilities
 install some stuff
 ```sh
-winget install BurntSushi.ripgrep.MSVC sharkdp.fd
+winget install BurntSushi.ripgrep.MSVC sharkdp.fd GnuWin32.UnZip
 brew install ripgrep fd
 ```
 

@@ -1,11 +1,11 @@
 {
   "plugins": {
     "alpha-nvim": {
-      "rev": "4ba26e41990c11620c96c0e1cff20eab65efde4a",
+      "rev": "764cb9e230ac64c22074085a89dfc2b59ef42ea0",
       "src": "https://github.com/goolord/alpha-nvim"
     },
     "jb.nvim": {
-      "rev": "27c1fb3204463bdb02497152926a820e8ad2bb0b",
+      "rev": "84e585cbd1fc5c9ed448eacfe7955c6a1c2e7bdc",
       "src": "https://github.com/nickkadutskyi/jb.nvim"
     },
     "lualine.nvim": {
@@ -29,7 +29,7 @@
       "src": "https://github.com/nvim-lua/plenary.nvim"
     },
     "render-markdown.nvim": {
-      "rev": "8801162e041e34c64d0d1397cd1f353a14b01950",
+      "rev": "d0eec75532054052517b493f70d9e804fb40a35c",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
     "telescope.nvim": {
