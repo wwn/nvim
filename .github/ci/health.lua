@@ -148,12 +148,32 @@ end
 local health_lines = {}
 local ok_health, health_err = pcall(function()
     vim.cmd("checkhealth")
-    health_lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    -- Since 0.13 the checks run asynchronously: right after the command the
+    -- buffer is still empty. The filetype is set only once all are done.
+    local buf = vim.api.nvim_get_current_buf()
+    local done = vim.wait(60000, function()
+        return vim.bo[buf].filetype == "checkhealth"
+    end, 50)
+    if not done then
+        error("timed out after 60 s")
+    end
+    health_lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
 end)
 
 if not ok_health then
     err(":checkhealth was aborted: %s", tostring(health_err))
 else
+    -- ERRORs that say something about the environment, not about the config.
+    -- nvim 0.13 reports a missing graphics protocol as ERROR; it needs a real
+    -- terminal to answer, so in a headless run this check can never succeed.
+    local ignored = { "Graphics protocol: not supported" }
+    local function is_ignored(line)
+        for _, s in ipairs(ignored) do
+            if line:find(s, 1, true) then return true end
+        end
+        return false
+    end
+
     local section, expect_title = "?", false
     local n_err, n_warn = 0, 0
     for _, line in ipairs(health_lines) do
@@ -166,7 +186,9 @@ else
             expect_title = false
         end
         local entry = (vim.trim(line):gsub("^%-%s*", ""))
-        if line:match("ERROR") then
+        if line:match("ERROR") and is_ignored(line) then
+            info("checkhealth [%s] ignored: %s", section, entry)
+        elseif line:match("ERROR") then
             n_err = n_err + 1
             err("checkhealth [%s] %s", section, entry)
         elseif line:match("WARNING") then
