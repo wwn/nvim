@@ -87,7 +87,7 @@ uninstall plugin
 ## Utilities
 install some stuff
 ```sh
-winget install BurntSushi.ripgrep.MSVC sharkdp.fd
+winget install BurntSushi.ripgrep.MSVC sharkdp.fd GnuWin32.UnZip
 brew install ripgrep fd
 ```
 

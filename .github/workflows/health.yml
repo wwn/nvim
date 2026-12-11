@@ -95,7 +95,7 @@ jobs:
         run: |
           set -euo pipefail
           dnf install -y --setopt=install_weak_deps=False \
-            git tar gzip curl which ncurses ripgrep fd-find glibc-langpack-en
+            git tar gzip unzip curl which ncurses ripgrep fd-find glibc-langpack-en
           # The image has no locale set (C locale); :checkhealth reports an
           # ERROR "Locale does not support UTF-8" then.
           echo "LANG=en_US.UTF-8" >> "$GITHUB_ENV"
@@ -137,10 +137,10 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install ripgrep fd
 
-      - name: Install ripgrep and fd (Windows)
+      - name: Install ripgrep, fd and unzip (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: choco install ripgrep fd -y --no-progress
+        run: choco install ripgrep fd unzip -y --no-progress
 
       - name: Versions
         run: |
